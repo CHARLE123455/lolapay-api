@@ -1,4 +1,4 @@
-import { Prisma, User } from '@prisma/client';
+import { Prisma, User } from '../../generated/prisma/client';
 import bcrypt from 'bcryptjs';
 import { OAuth2Client } from 'google-auth-library';
 import { env } from '../../src/config/env';
@@ -48,7 +48,7 @@ async function uniqueTag(base: string): Promise<string> {
 }
 
 async function provisionUser(data: Prisma.UserCreateInput): Promise<User> {
-    return prisma.$transaction(async (tx: { user: { create: (arg0: { data: Prisma.UserCreateInput; }) => any; }; account: { create: (arg0: { data: { userId: any; accountNumber: string; balance: number; }; }) => any; }; transaction: { create: (arg0: { data: { accountId: any; type: string; amount: number; balanceAfter: number; description: string; counterpartyName: string; }; }) => any; }; card: { create: (arg0: { data: { userId: any; brand: string; last4: string; holderName: string; expMonth: number; expYear: number; isDefault: boolean; }; }) => any; }; userSettings: { create: (arg0: { data: { userId: any; }; }) => any; }; }) => {
+    return prisma.$transaction(async (tx) => {
         const user = await tx.user.create({ data });
         const account = await tx.account.create({
             data: { userId: user.id, accountNumber: generateAccountNumber(), balance: env.WELCOME_BONUS },
@@ -93,7 +93,7 @@ async function issueSession(user: User, meta: ClientMeta): Promise<AuthResult> {
             expiresAt: refreshExpiry(),
         },
     });
-    const accessToken = signAccessToken({ sub: user.id, sid: session.id, email: user.email });
+    const accessToken = signAccessToken({ sub: user.id, sid: session.id, email: user.email, role: user.role });
     return { user: toPublicUser(user), accessToken, refreshToken, expiresIn: env.ACCESS_TOKEN_TTL };
 }
 
@@ -157,7 +157,7 @@ export async function refresh(refreshToken: string, meta: ClientMeta): Promise<A
             ipAddress: meta.ipAddress ?? session.ipAddress,
         },
     });
-    const accessToken = signAccessToken({ sub: session.user.id, sid: session.id, email: session.user.email });
+    const accessToken = signAccessToken({ sub: session.user.id, sid: session.id, email: session.user.email, role: session.user.role });
     return { user: toPublicUser(session.user), accessToken, refreshToken: newToken, expiresIn: env.ACCESS_TOKEN_TTL };
 }
 

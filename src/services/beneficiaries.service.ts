@@ -32,7 +32,7 @@ export async function list(ownerId: string, { q, limit }: ListBeneficiariesQuery
     });
     const last = new Map(lastTransfers.map((t: { recipientId: any; }) => [t.recipientId, t]));
 
-    return rows.map((b: { beneficiaryUserId?: any; id?: string; nickname?: string | null; isFavourite?: boolean; createdAt?: Date; beneficiaryUser?: Pick<User, "tag" | "lastName" | "firstName" | "id" | "avatarUrl"> & { account: { accountNumber: string; } | null; }; }) => toBeneficiary(
+    return rows.map((b) => toBeneficiary(
         b,
         last.get(b.beneficiaryUserId) as { amount: { toFixed(n: number): string }; createdAt: Date } | undefined,
     ));
@@ -88,5 +88,5 @@ export async function followers(userId: string) {
         include: { owner: { select: userSummarySelect } },
         orderBy: { createdAt: 'desc' },
     });
-    return rows.map((r: { id: any; createdAt: any; owner: Pick<User, "tag" | "lastName" | "firstName" | "id" | "avatarUrl">; }) => ({ id: r.id, since: r.createdAt, user: toUserSummary(r.owner) }));
+    return rows.map((r) => ({ id: r.id, since: r.createdAt, user: toUserSummary(r.owner) }));
 }

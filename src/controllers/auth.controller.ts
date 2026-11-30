@@ -79,7 +79,7 @@ export async function googleCallback(req: Request, res: Response) {
         const { code, state, error } = req.query as Record<string, string | undefined>;
         if (error) throw badRequest(`Google sign-in failed: ${error}`);
         if (!code) throw badRequest('Missing authorization code');
-        const cookieState = req.cookies?.oauth_state;
+        const cookieState = req.cookies?.['oauth_state'];
         if (!cookieState || cookieState !== state) throw badRequest('Invalid OAuth state');
         res.clearCookie('oauth_state');
 
