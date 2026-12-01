@@ -15,11 +15,19 @@ export const validate =
                     return next(
                         badRequest(
                             'Validation failed',
-                            result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+                            result.error.issues.map((i) => ({
+                                path: i.path.join('.'),
+                                message: i.message,
+                            })),
                         ),
                     );
                 }
-                req[key] = result.data;
+
+                if (key === 'query') {
+                    _res.locals['validatedQuery'] = result.data;
+                } else {
+                    req[key] = result.data;
+                }
             }
             next();
         };
