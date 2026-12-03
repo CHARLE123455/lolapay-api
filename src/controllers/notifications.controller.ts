@@ -1,10 +1,13 @@
-import type { Request, Response, NextFunction } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import * as notifications from '../services/notifications.services';
 import type { ListNotificationsQuery } from '../validation/notifications.schemas';
 
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const { data, meta } = await notifications.list(req.user!.id, req.query as unknown as ListNotificationsQuery);
+        const { data, meta } = await notifications.list(
+            req.user!.id,
+            res.locals['validatedQuery'] as ListNotificationsQuery
+        );
         res.json({ success: true, data, meta });
     } catch (e) {
         next(e);

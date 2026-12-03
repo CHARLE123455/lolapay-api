@@ -10,9 +10,10 @@ export async function overview(_req: Request, res: Response, next: NextFunction)
     }
 }
 
-export async function listUsers(req: Request, res: Response, next: NextFunction) {
+export async function listUsers(_req: Request, res: Response, next: NextFunction) {
     try {
-        const { data, meta } = await admin.listUsers(req.query as unknown as ListUsersQuery);
+        const query = res.locals['validatedQuery'] as ListUsersQuery;
+        const { data, meta } = await admin.listUsers(query);
         res.json({ success: true, data, meta });
     } catch (e) {
         next(e);
@@ -43,9 +44,10 @@ export async function setUserRole(req: Request, res: Response, next: NextFunctio
     }
 }
 
-export async function listTransfers(req: Request, res: Response, next: NextFunction) {
+export async function listTransfers(_req: Request, res: Response, next: NextFunction) {
     try {
-        const { data, meta } = await admin.listTransfers(req.query as unknown as ListTransfersQuery);
+        const query = res.locals['validatedQuery'] as ListTransfersQuery;
+        const { data, meta } = await admin.listTransfers(query);
         res.json({ success: true, data, meta });
     } catch (e) {
         next(e);

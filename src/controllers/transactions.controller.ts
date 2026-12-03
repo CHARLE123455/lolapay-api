@@ -4,7 +4,7 @@ import type { ListTransactionsQuery } from '../validation/transactions.schemas';
 
 export async function list(req: Request, res: Response, next: NextFunction) {
     try {
-        const query = req.query as unknown as ListTransactionsQuery;
+        const query = res.locals['validatedQuery'] as ListTransactionsQuery;
         const { data, meta } = await transactions.list(req.user!.id, query);
         res.json({ success: true, data, meta });
     } catch (e) {

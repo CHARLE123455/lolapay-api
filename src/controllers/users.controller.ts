@@ -87,7 +87,7 @@ export async function deleteMe(req: Request, res: Response, next: NextFunction) 
 
 export async function search(req: Request, res: Response, next: NextFunction) {
     try {
-        const { q, limit } = req.query as unknown as z.infer<typeof searchSchema>;
+        const { q, limit } = res.locals['validatedQuery'] as z.infer<typeof searchSchema>;
         const term = q.replace(/^@/, '');
         const users = await prisma.user.findMany({
             where: {

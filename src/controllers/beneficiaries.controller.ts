@@ -1,10 +1,15 @@
-import type { Request, Response, NextFunction } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import * as beneficiaries from '../../src/services/beneficiaries.service';
 import type { CreateBeneficiaryInput, ListBeneficiariesQuery, UpdateBeneficiaryInput } from '../validation/beneficiaries.schemas';
 
 export async function list(req: Request, res: Response, next: NextFunction) {
   try {
-    res.json({ success: true, data: await beneficiaries.list(req.user!.id, req.query as unknown as ListBeneficiariesQuery) });
+    res.json({
+      success: true, data: await beneficiaries.list(
+        req.user!.id,
+        res.locals['validatedQuery'] as ListBeneficiariesQuery
+      )
+    });
   } catch (e) {
     next(e);
   }
